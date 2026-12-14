@@ -4,7 +4,10 @@ Experimental v0.9.1 beta for Adobe Photoshop desktop. One real Photoshop 27.x ex
 
 [Arabic user guide / دليل الاستخدام بالعربية](docs/guide-ar.md)
 
-## Unified launcher
+## Quick start: single-file beta
+Download [Design-Layer-Manager.jsx](dist/Design-Layer-Manager.jsx) using GitHub's Download raw file button. In Photoshop choose File > Scripts > Browse and select the downloaded file. All four tools are embedded; no ZIP extraction or sibling scripts required. This standalone build passed mock checks but still needs a Photoshop host smoke test. It is not an installer or dockable panel.
+
+## Unified launcher (source version)
 Download the repository as ZIP and extract it. In Photoshop choose File > Scripts > Browse and open `scripts/design-layer-manager.jsx`. The launcher offers the four tools in one dialog with an English/Arabic language selector; individual tool dialogs and CSV reports remain English. The compact launcher uses Arabic-only labels and attempts right-justified Arabic paragraphs; native radio controls are not fully RTL and rendering requires host testing; keep all scripts in the same directory. It is a ScriptUI dialog, not an installable or dockable UXP panel. The v0.9.0 launcher and all four tools received a user-reported Windows / Photoshop 27.x smoke-test pass. The updated v0.9.1 launcher needs host verification. Language changes are session-only.
 
 ## Tools
@@ -24,7 +27,7 @@ Download the JSX file you want. Open a disposable PSD in Photoshop desktop, choo
 The exporter attempts to open a progress palette with cooperative cancellation between layers. Completed PNGs are retained; cancelled or unprocessed layers are recorded in the manifest. If the palette cannot open, export continues without it. Native Photoshop saves may block UI events. Per-layer disposable copies are retained for isolation; no speed or memory improvement is claimed. Photoshop host validation is pending.
 
 ## Validation package
-Run `node tests/regression.js` with Node.js 18+ for reproducible mock and syntax checks. Follow the [Photoshop 27 acceptance checklist](docs/acceptance-v0.9.md) or [Arabic checklist](docs/acceptance-v0.9-ar.md) for actual host validation. This is a test-ready prototype, not a stable release.
+Run `node tests/regression.js`, `node tests/standalone.js`, and `node tools/build-standalone.js --check` with Node.js 18+ for reproducible mock, syntax and distribution checks. Rebuild the single-file distribution with `node tools/build-standalone.js` after editing any source script. Follow the [Photoshop 27 acceptance checklist](docs/acceptance-v0.9.md) or [Arabic checklist](docs/acceptance-v0.9-ar.md) for actual host validation. This is a test-ready prototype, not a stable release.
 
 ## Help test or contribute
 Independent test reports are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, reproducible test reporting, privacy guidance and contribution scope. Use GitHub Issues to report bugs and compatibility observations.

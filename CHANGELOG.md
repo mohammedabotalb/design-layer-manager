@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Add a single-file standalone JSX distribution and deterministic rebuild/check commands.
+- Add ten repeatable packaging and dispatch checks; all 58 checks pass outside Photoshop.
 - Align preflight hierarchical indices with inventory.
 - Detect report close failures in inventory and preflight instead of reporting success.
 - Persist regression tests for inventory, preflight and launcher; 48 total syntax/mock checks passed outside Photoshop.
