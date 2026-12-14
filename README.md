@@ -1,9 +1,11 @@
 # Design Layer Manager
 
-Experimental v0.5.0 prototype for Adobe Photoshop desktop. One real Photoshop 27.x export and rebuild round trip was verified: the returned PSD contained 19 layers with matching names, stacking order, bounds and an identical stored RGB composite. See testing notes for scope and limitations.
+Experimental v0.6.0 prototype for Adobe Photoshop desktop. One real Photoshop 27.x export and rebuild round trip was verified: the returned PSD contained 19 layers with matching names, stacking order, bounds and an identical stored RGB composite. See testing notes for scope and limitations.
 
-## Unified launcher (new)
-Download the repository as ZIP and extract it. In Photoshop choose File > Scripts > Browse and open `scripts/design-layer-manager.jsx`. The launcher offers the four tools in one dialog; keep all scripts in the same directory. It is a ScriptUI dialog, not an installable or dockable UXP panel. Launcher runtime validation is pending.
+[Arabic user guide / دليل الاستخدام بالعربية](docs/guide-ar.md)
+
+## Unified launcher
+Download the repository as ZIP and extract it. In Photoshop choose File > Scripts > Browse and open `scripts/design-layer-manager.jsx`. The launcher offers the four tools in one dialog with an English/Arabic language selector; individual tool dialogs and CSV reports remain English. Arabic rendering and bidirectional layout require host testing; keep all scripts in the same directory. It is a ScriptUI dialog, not an installable or dockable UXP panel. Launcher runtime validation is pending. Language changes are session-only.
 
 ## Tools
 - [Export layers](scripts/export-layers.jsx): export visible top-level layers and groups as separate full-canvas PNGs using disposable document copies. Preserve placement and write a CSV manifest.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0 (experimental)
+- Add English/Arabic switching in the unified launcher and Arabic usage documentation.
+- Preserve selected tool when switching languages; localize launcher errors.
+- Pass seven mock UI assertions; Photoshop rendering and actual dispatch remain pending.
+- Internal tool dialogs and CSV schema remain English.
+
 ## 0.5.0 (experimental)
 - Add read-only group, mask and layer dependency preflight CSV report.
 - Add preflight to the unified launcher.
