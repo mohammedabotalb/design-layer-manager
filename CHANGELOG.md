@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0 (experimental)
+- Add numbered PNG-to-layered-document reconstruction script (Photoshop runtime testing pending).
+- Record verified real-world export dimensions, alpha, manifest and exact offline pixel comparison.
+- Document color-profile and raster-only reconstruction limitations.
+
 ## 0.2.0 (experimental)
 - Add recursive CSV layer inventory with effective visibility.
 - Add optional hierarchical numbering on a separate document copy.
