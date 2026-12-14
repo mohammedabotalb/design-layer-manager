@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0 (experimental)
+- Add progress palette and cooperative cancellation between layers.
+- Retain completed PNGs and record unprocessed rows; stop after temporary document cleanup failures.
+- Fall back to export without progress UI if palette creation fails.
+- Nine mock assertions passed; host runtime tests pending. No performance or ICC improvements claimed.
+
 ## 0.7.0 (experimental)
 - Add export settings for all eligible or selected top-level layers, optional hidden layers, group exclusion and filename style.
 - Preserve full canvas and original stack indices; report skipped rows and manifest write failures.

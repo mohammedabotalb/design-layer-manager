@@ -1,5 +1,5 @@
 #target photoshop
-// v0.7.0: selective full-canvas export. Original layer indices are retained.
+// v0.8.0: cooperative cancellation and safer cleanup.
 (function () {
     if (!app.documents.length) { alert("Open a document first."); return; }
     var src = app.activeDocument;
@@ -54,11 +54,30 @@
     do {dir=new Folder(root.fsName+"/DLM-"+stamp+"-"+n++);}while(dir.exists);
     if(!dir.create()){alert("Cannot create output folder.");return;}
     var rows=["index,name,file,status"], count=0, errors=0, skipped=0, old=app.displayDialogs;
+    var cancelled=false, fatal="", progress=null, bar=null, statusText=null, completed=0;
+    function tick(text) {
+        if(!progress)return;
+        try{statusText.text=text;bar.value=completed;progress.update();}catch(ignore){}
+    }
+    try{
+        progress=new Window("palette","Design Layer Manager | Export progress");
+        progress.orientation="column";progress.alignChildren=["fill","top"];
+        statusText=progress.add("statictext",undefined,"Preparing...");
+        statusText.preferredSize=[340,24];
+        bar=progress.add("progressbar",undefined,0,eligible);
+        bar.preferredSize=[340,18];
+        var stop=progress.add("button",undefined,"Cancel after current layer");
+        stop.onClick=function(){cancelled=true;stop.enabled=false;};
+        progress.onClose=function(){cancelled=true;return true;};
+        progress.show();
+    }catch(ignore){if(progress){try{progress.close();}catch(ignore2){}}progress=null;cancelled=false;}
     try {
         app.displayDialogs=DialogModes.NO;
         for(var q=0;q<plan.length;q++){
             var item=plan[q], idx=item.index, filename=prefix(idx)+"-"+(naming.selection.index===1?"layer":clean(item.name))+".png";
             if(item.reason){rows.push([idx+1,csv(item.name),"",csv(item.reason)].join(","));skipped++;continue;}
+            tick("Layer "+(idx+1)+" of "+plan.length);
+            if(cancelled||fatal){rows.push([idx+1,csv(item.name),"",csv(fatal?"not processed; stopped after cleanup failure":"cancelled; not processed")].join(","));skipped++;continue;}
             var copy=null, out=null, status="exported";
             try{
                 app.activeDocument=src; copy=src.duplicate("DLM temporary",false); app.activeDocument=copy;
@@ -78,16 +97,17 @@
                 if(out){try{if(out.exists&&!out.remove())status+="; partial file not removed";}catch(ignore){status+="; partial file not removed";}}
                 filename="";
             }finally{
-                if(copy)copy.close(SaveOptions.DONOTSAVECHANGES);
-                app.activeDocument=src;
+                if(copy){try{copy.close(SaveOptions.DONOTSAVECHANGES);}catch(e){fatal="Temporary document could not be closed: "+e.message;}}
+                try{app.activeDocument=src;}catch(e){fatal="Could not restore active document: "+e.message;}
             }
             rows.push([idx+1,csv(item.name),csv(filename),csv(status)].join(","));
+            completed++;tick("Processed "+completed+" of "+eligible+" eligible layers");
         }
-    }finally{app.displayDialogs=old;app.activeDocument=src;}
+    }finally{if(progress){try{progress.onClose=null;progress.close();}catch(ignore){}}app.displayDialogs=old;try{app.activeDocument=src;}catch(e){fatal="Could not restore active document: "+e.message;}}
     var log=new File(dir.fsName+"/manifest.csv");log.encoding="UTF-8";
     var ok=false, opened=false;
     try{opened=log.open("w");if(opened)ok=log.write("\uFEFF"+rows.join("\r\n"))===true;}
     catch(e){ok=false;}
     finally{if(opened){try{if(log.close()===false)ok=false;}catch(e){ok=false;}}}
-    alert("Exported: "+count+"\nSkipped: "+skipped+"\nErrors: "+errors+"\nManifest: "+(ok?"saved":"failed")+"\n"+dir.fsName);
+    alert("Exported: "+count+"\nSkipped: "+skipped+"\nErrors: "+errors+"\nManifest: "+(ok?"saved":"failed")+"\n"+(fatal?"Stopped: "+fatal+"\n":cancelled?"Cancelled: partial export.\n":"")+dir.fsName);
 }());

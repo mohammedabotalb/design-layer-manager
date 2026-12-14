@@ -1,6 +1,6 @@
 # Design Layer Manager
 
-Experimental v0.7.0 prototype for Adobe Photoshop desktop. One real Photoshop 27.x export and rebuild round trip was verified: the returned PSD contained 19 layers with matching names, stacking order, bounds and an identical stored RGB composite. See testing notes for scope and limitations.
+Experimental v0.8.0 prototype for Adobe Photoshop desktop. One real Photoshop 27.x export and rebuild round trip was verified: the returned PSD contained 19 layers with matching names, stacking order, bounds and an identical stored RGB composite. See testing notes for scope and limitations.
 
 [Arabic user guide / دليل الاستخدام بالعربية](docs/guide-ar.md)
 
@@ -19,6 +19,9 @@ All scripts run locally without network requests. CSV values that resemble sprea
 
 ## Run
 Download the JSX file you want. Open a disposable PSD in Photoshop desktop, choose File > Scripts > Browse, select the JSX, and follow the prompts. The exporter requires an 8-bit RGB document. For inventory, leave the numbering checkbox off for a read-only report. Save a numbered copy manually if desired.
+
+## Export progress
+The exporter attempts to open a progress palette with cooperative cancellation between layers. Completed PNGs are retained; cancelled or unprocessed layers are recorded in the manifest. If the palette cannot open, export continues without it. Native Photoshop saves may block UI events. Per-layer disposable copies are retained for isolation; no speed or memory improvement is claimed. Photoshop host validation is pending.
 
 ## Help test or contribute
 Independent test reports are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, reproducible test reporting, privacy guidance and contribution scope. Use GitHub Issues to report bugs and compatibility observations.
