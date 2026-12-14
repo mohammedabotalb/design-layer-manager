@@ -67,3 +67,6 @@ Expanded the checked-in regression suite to 48 checks (5 syntax checks, 43 mock 
 
 ## Single-file beta distribution
 Added a deterministic dependency-free Node build that embeds the four existing tools inside the launcher, retaining the MIT license. The tracked bundle was regenerated from the current source files. All 48 existing regression checks and 10 standalone checks passed in an isolated JavaScript runtime: bundle equality, license, single target directive, no external dispatch, syntax, all four dispatch paths, language switch and cancellation. Photoshop execution of the single-file package remains pending; no new Photoshop host evidence or change in tool fidelity is claimed. Developers should run the build and check after source edits.
+
+## Rebuild manifest guard
+56 regression and 10 standalone checks passed outside Photoshop. New cases cover BOM, quoted fields including multiline names, missing/extra numbered PNG files, failed export warnings, malformed/unreadable manifests and missing row indices. Manifest-free folders remain supported with a warning. The guard checks inventory consistency only, not pixel fidelity or whether a valid-looking manifest was truncated exactly at a row boundary. Host validation of ExtendScript UTF-8 reading and filename decoding is pending.

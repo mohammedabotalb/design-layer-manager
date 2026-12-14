@@ -221,6 +221,70 @@ function(){
     for(var i=1;i<files.length;i++){
         if(index(files[i])===index(files[i-1])){alert("Duplicate layer index. Use a single export folder.");return;}
     }
+
+    // Validate the export inventory before opening any document.
+    // CSV names are spreadsheet-safe; original names are not recovered from them.
+    function parseCsv(text){
+        text=String(text).replace(/^\uFEFF/,"");
+        var rows=[], row=[], value="", quoted=false, closed=false;
+        function field(){row.push(value);value="";closed=false;}
+        function endRow(){field();rows.push(row);row=[];}
+        for(var c=0;c<text.length;c++){
+            var ch=text.charAt(c);
+            if(quoted){
+                if(ch==='"'){
+                    if(text.charAt(c+1)==='"'){value+='"';c++;}
+                    else {quoted=false;closed=true;}
+                }else value+=ch;
+            }else if(ch===","){field();}
+            else if(ch==="\r"||ch==="\n"){
+                if(ch==="\r"&&text.charAt(c+1)==="\n")c++;
+                endRow();
+            }else if(ch==='"'&&!closed&&value===""){quoted=true;}
+            else{
+                if(closed||ch==='"')throw new Error("Malformed manifest CSV.");
+                value+=ch;
+            }
+        }
+        if(quoted)throw new Error("Unclosed quoted manifest field.");
+        if(row.length||value!==""||closed)endRow();
+        return rows;
+    }
+    function manifestSummary(){
+        var manifest=new File(folder.fsName+"/manifest.csv");
+        if(!manifest.exists)return "\nNo manifest found; completeness cannot be checked.";
+        manifest.encoding="UTF-8";
+        if(!manifest.open("r"))throw new Error("Cannot read manifest.");
+        var text;
+        try{text=manifest.read();}
+        finally{if(manifest.close()===false)throw new Error("Cannot close manifest.");}
+        var rows=parseCsv(text), actual={}, expected={}, omitted=0, failed=0, exported=0;
+        if(!rows.length||rows[0].join(",")!=="index,name,file,status")throw new Error("Unrecognized manifest header.");
+        for(var i=0;i<files.length;i++)actual["$"+File.decode(files[i].name)]=true;
+        for(var r=1;r<rows.length;r++){
+            var row=rows[r];
+            if(row.length!==4||!/^\d+$/.test(row[0])||Number(row[0])!==r)throw new Error("Invalid or missing manifest row "+r+".");
+            var filename=row[2],status=row[3];
+            if(status==="exported"){
+                if(!/^\d+-[^\\\/]+\.png$/i.test(filename)||parseInt(filename,10)!==r)throw new Error("Invalid exported filename at row "+r+".");
+                var key="$"+filename;
+                if(expected[key])throw new Error("Duplicate manifest filename: "+filename);
+                expected[key]=true;exported++;
+                if(!actual[key])throw new Error("Missing PNG listed in manifest: "+filename);
+            }else{
+                if(filename!=="")throw new Error("Unexpected filename for skipped or failed row "+r+".");
+                omitted++;
+                if(status!=="hidden; skipped"&&status!=="not selected"&&status!=="group; skipped")failed++;
+            }
+        }
+        for(var k in actual)if(actual.hasOwnProperty(k)&&!expected[k])throw new Error("Unexpected numbered PNG: "+k.substr(1));
+        return "\nManifest matched: "+exported+" PNGs; "+omitted+" omitted rows."
+            +(failed?"\nWARNING: "+failed+" rows failed or were not processed.":"")
+            +(omitted?"\nThis may be a partial reconstruction.":"");
+    }
+    var summary;
+    try{summary=manifestSummary();}
+    catch(e){alert("Manifest check failed: "+e.message+"\nNo documents opened.");return;}
     // Avoid reopening and closing files already open in the user's session.
     function pathKey(f){var p=f.fsName;return $.os.toLowerCase().indexOf("windows")>=0?p.toLowerCase():p;}
     for(var d=0;d<app.documents.length;d++){
@@ -232,7 +296,7 @@ function(){
             }
         }
     }
-    if(!confirm("Build a new document from "+files.length+" numbered PNGs?\nThe highest number becomes the bottom layer. Original PNGs are not saved or modified."))return;
+    if(!confirm("Build a new document from "+files.length+" numbered PNGs?\nThe highest number becomes the bottom layer. Original PNGs are not saved or modified."+summary))return;
     var prev=app.documents.length?app.activeDocument:null;
     var old=app.displayDialogs, source=null, output=null;
     try{

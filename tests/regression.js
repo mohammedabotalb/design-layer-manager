@@ -71,8 +71,8 @@ function regression(scripts) {
     check("single selection",m.pngs.join()==="0001-=Title.png");
     check("mock source and dialog state restored",[a,b,c,d,e,f,g,h,i,j,k,l,m].every(x=>x.restored));
     function rebuildMock(cfg={}) {
-        const alerts=[], opened=[], closed=[];
-        function F(name){this.name=name;this.fsName="/tmp/"+name;}F.decode=s=>s;
+        const alerts=[], opened=[], closed=[], confirms=[];
+        function F(name){this.name=name.split("/").pop();this.fsName="/tmp/"+this.name;this.exists=this.name==="manifest.csv"&&cfg.manifest!==undefined;this.open=()=>!cfg.readFail;this.read=()=>cfg.manifest;this.close=()=>true;}F.decode=s=>s;
         const files=(cfg.names||["0001-Top.png","0003-Bottom.png","manifest.csv"]).map(n=>new F(n));
         const unit=n=>({as:()=>n});
         const original={fullName:new F("original.psd")};
@@ -84,9 +84,9 @@ function regression(scripts) {
             doc.activeLayer.duplicate=(target)=>{const layer={};target.layers.unshift(layer);return layer;};
             this.activeDocument=doc;return doc;
         }};
-        const folder={getFiles:fn=>files.filter(fn)};
-        new Function("app","Folder","File","$","confirm","alert","DocumentMode","BitsPerChannelType","DialogModes","ElementPlacement","SaveOptions",strip(scripts["scripts/rebuild-layers.jsx"]))(app,{selectDialog:()=>cfg.cancelFolder?null:folder},F,{os:"Windows"},()=>!cfg.cancel,x=>alerts.push(x),{RGB:1},{EIGHT:8},{NO:0},{PLACEATBEGINNING:1},{DONOTSAVECHANGES:1});
-        return {alerts,opened,closed,active:app.activeDocument,original,restored:app.displayDialogs==="original"};
+        const folder={fsName:"/tmp",getFiles:fn=>files.filter(fn)};
+        new Function("app","Folder","File","$","confirm","alert","DocumentMode","BitsPerChannelType","DialogModes","ElementPlacement","SaveOptions",strip(scripts["scripts/rebuild-layers.jsx"]))(app,{selectDialog:()=>cfg.cancelFolder?null:folder},F,{os:"Windows"},s=>{confirms.push(s);return !cfg.cancel;},x=>alerts.push(x),{RGB:1},{EIGHT:8},{NO:0},{PLACEATBEGINNING:1},{DONOTSAVECHANGES:1});
+        return {alerts,opened,closed,confirms,active:app.activeDocument,original,restored:app.displayDialogs==="original"};
     }
     const n=rebuildMock(), o=rebuildMock({names:["0001-A.png","1-B.png"]}), p=rebuildMock({mismatch:true}), q=rebuildMock({alreadyOpen:true}), r=rebuildMock({cancel:true}), t=rebuildMock({names:["manifest.csv"]});
     check("rebuild imports bottom first",n.opened.join()==="0003-Bottom.png,0001-Top.png");
@@ -97,6 +97,19 @@ function regression(scripts) {
     check("rebuild cancellation",r.opened.length===0);
     check("no numbered PNG rejected",t.opened.length===0&&t.alerts[0].includes("No numbered"));
     check("rebuild restores mock dialog mode",[n,o,p,q,r,t].every(x=>x.restored));
+
+
+    const header="index,name,file,status\r\n";
+    const valid=header+'1,"Top, ""quoted""\nname","0001-Top.png","exported"\r\n2,"Hidden","","hidden; skipped"\r\n3,"Bottom","0003-Bottom.png","exported"';
+    const mv=rebuildMock({manifest:"\uFEFF"+valid}), mm=rebuildMock({manifest:valid.replace("0003-Bottom.png","0003-Missing.png")}), mx=rebuildMock({manifest:valid,names:["0001-Top.png","0003-Bottom.png","0004-Orphan.png"]}), mf=rebuildMock({manifest:valid.replace("hidden; skipped","error: save failed")}), mt=rebuildMock({manifest:valid.replace('"exported"','"exported')}), mg=rebuildMock({manifest:valid.replace('2,"Hidden"','4,"Hidden"')}), mr=rebuildMock({manifest:valid,readFail:true});
+    check("manifest validates BOM, quoted comma, escaped quote and multiline name",mv.opened.length===2&&mv.confirms[0].includes("Manifest matched: 2 PNGs; 1 omitted"));
+    check("missing manifest PNG blocks before import",mm.opened.length===0&&mm.alerts[0].includes("Missing PNG"));
+    check("unexpected numbered PNG blocks before import",mx.opened.length===0&&mx.alerts[0].includes("Unexpected numbered PNG"));
+    check("failed export rows warned before import",mf.confirms[0].includes("WARNING: 1 rows failed"));
+    check("malformed manifest blocked",mt.opened.length===0&&mt.alerts[0].includes("Manifest check failed"));
+    check("manifest index gap blocked",mg.opened.length===0&&mg.alerts[0].includes("Invalid or missing manifest row"));
+    check("unreadable manifest blocked",mr.opened.length===0&&mr.alerts[0].includes("Cannot read manifest"));
+    check("manual PNG folder still supported with warning",n.confirms[0].includes("No manifest found")&&n.opened.length===2);
 
     function reportMock(tool,cfg={}) {
         const alerts=[],writes=[],closed=[];
