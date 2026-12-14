@@ -97,6 +97,51 @@ function regression(scripts) {
     check("rebuild cancellation",r.opened.length===0);
     check("no numbered PNG rejected",t.opened.length===0&&t.alerts[0].includes("No numbered"));
     check("rebuild restores mock dialog mode",[n,o,p,q,r,t].every(x=>x.restored));
+
+    function reportMock(tool,cfg={}) {
+        const alerts=[],writes=[],closed=[];
+        const layer=(name,id,extra={})=>({name,id,typename:"ArtLayer",visible:true,kind:"LayerKind.NORMAL",opacity:100,blendMode:"BlendMode.NORMAL",grouped:false,...extra});
+        const layers=[layer("=Title",1,{grouped:true}),{name:"Group",id:2,typename:"LayerSet",visible:false,opacity:100,blendMode:"BlendMode.PASSTHROUGH",layers:[layer("Child",3)]},layer("Background",4,{isBackgroundLayer:true})];
+        const before=JSON.stringify(layers);
+        const source={layers,duplicate(){return {layers:JSON.parse(before),close(){closed.push("copy");}};}};
+        const app={documents:cfg.noDoc?[]:[source],activeDocument:source};
+        function W(){return {add(t){if(t==="checkbox")return {get value(){return !!cfg.rename},set value(v){}};return {add(){return {}}};},show(){return cfg.cancel?0:1;}};}
+        function F(p){this.fsName=p;this.exists=false;this.open=()=>!cfg.openFail;this.write=s=>{writes.push(s);return !cfg.writeFail;};this.close=()=>!cfg.closeFail;}
+        function Ref(){this.putIdentifier=(key,id)=>{this.id=id;};}
+        function descriptor(ref){if(ref.id===3)throw Error("unavailable");return {hasKey:()=>true,getBoolean:k=>ref.id===1&&k==="hasUserMask"};}
+        new Function("app","Window","Folder","File","SaveOptions","ActionReference","stringIDToTypeID","executeActionGet","alert",strip(scripts[tool]))(app,W,{selectDialog:()=>cfg.folderCancel?null:{fsName:"/tmp"}},F,{DONOTSAVECHANGES:1},Ref,x=>x,descriptor,x=>alerts.push(x));
+        return {report:writes[0]||"",alerts,closed,active:app.activeDocument,source,unchanged:JSON.stringify(layers)===before};
+    }
+    const invPath="scripts/layer-inventory.jsx",prePath="scripts/preflight.jsx";
+    const ir=reportMock(invPath),ic=reportMock(invPath,{rename:true}),ifail=reportMock(invPath,{rename:true,closeFail:true}),icancel=reportMock(invPath,{folderCancel:true}),iw=reportMock(invPath,{rename:true,writeFail:true});
+    check("inventory depth-first hierarchy and effective visibility",ir.report.includes('"002.001","Child","LayerKind.NORMAL","true","false"'));
+    check("inventory read-only source",ir.unchanged&&ir.active===ir.source);
+    check("inventory numbered copy preserves background",ic.active.layers[0].name==="001 =Title"&&ic.active.layers[1].layers[0].name==="002.001 Child"&&ic.active.layers[2].name==="Background"&&ic.unchanged);
+    check("inventory close failure not reported as success",ifail.alerts[0].includes("Inventory failed")&&ifail.closed.length===1&&ifail.active===ifail.source);
+    check("inventory write failure discards numbered copy",iw.alerts[0].includes("Inventory failed")&&iw.closed.length===1&&iw.unchanged);
+    check("inventory folder cancellation",icancel.report===""&&icancel.active===icancel.source);
+    const pr=reportMock(prePath),pf=reportMock(prePath,{closeFail:true}),pc=reportMock(prePath,{folderCancel:true}),pn=reportMock(prePath,{noDoc:true});
+    check("preflight consistent hierarchical paths",pr.report.includes('"002.001","Child"'));
+    check("preflight clipping and mask warnings",pr.report.includes("clipping dependency")&&pr.report.includes("mask present"));
+    check("preflight unknown mask metadata and hidden parent",pr.report.includes('"002.001","Child","LayerKind.NORMAL","yes","no"')&&pr.report.includes("mask metadata partly unavailable"));
+    check("preflight formula escape and unchanged source",pr.report.includes("\"'=Title\"")&&pr.unchanged&&pr.active===pr.source);
+    check("preflight close failure reported",pf.alerts[0].includes("Preflight failed"));
+    check("preflight cancel and no document",pc.report===""&&pn.report===""&&pn.alerts[0].includes("Open a Photoshop"));
+    function launcherMock(cfg={}) {
+        let radios=[],dropdown,buttons=[],alerts=[],dispatch=[];
+        function C(type,text){return {type,text:text||"",visible:true,value:false,layout:{layout(){}},add(t,a,b){const x=C(t,b);if(t==="radiobutton")radios.push(x);if(t==="dropdownlist"){dropdown=x;Object.defineProperty(x,"selection",{get(){return this.sel},set(v){this.sel=typeof v==="number"?{index:v}:v}})}if(t==="button")buttons.push(x);return x;}};}
+        function W(){const w=C("dialog");w.show=()=>{radios[cfg.choice||0].onClick();if(cfg.ar){dropdown.selection=1;dropdown.onChange();}return cfg.cancel?0:1;};return w;}
+        function F(p){this.parent={fsName:"/scripts"};this.name=p.split("/").pop();this.exists=!cfg.missing;}
+        new Function("Window","File","$","alert",strip(scripts["scripts/design-layer-manager.jsx"]))(W,F,{fileName:"/scripts/design-layer-manager.jsx",evalFile(f){if(cfg.fail)throw Error("dispatch error");dispatch.push(f.name)}},x=>alerts.push(x));
+        return {dispatch,alerts,radios,buttons};
+    }
+    const la=launcherMock({ar:true,choice:2}),lb=launcherMock({choice:3}),lc=launcherMock({cancel:true}),ld=launcherMock({ar:true,missing:true}),le=launcherMock({fail:true});
+    check("launcher preserves selected tool across language switch",la.dispatch[0]==="layer-inventory.jsx"&&la.radios[2].value);
+    check("launcher Arabic labels",la.buttons[1].text==="تشغيل"&&la.radios[1].text==="إعادة بناء المستند");
+    check("launcher preflight dispatch",lb.dispatch[0]==="preflight.jsx");
+    check("launcher cancellation",lc.dispatch.length===0);
+    check("launcher localized missing-file alert",ld.alerts[0].startsWith("السكريبت غير موجود")&&ld.dispatch.length===0);
+    check("launcher dispatch error",le.alerts[0].includes("dispatch error"));
     return results;
 }
 const root=path.join(__dirname,"..");

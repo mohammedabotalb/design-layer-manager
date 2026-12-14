@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+- Align preflight hierarchical indices with inventory.
+- Detect report close failures in inventory and preflight instead of reporting success.
+- Persist regression tests for inventory, preflight and launcher; 48 total syntax/mock checks passed outside Photoshop.
+
 ## 0.9.1 (beta)
 - Compact launcher with shorter Arabic-only tool labels and guidance; attempt right-justified Arabic paragraphs.
 - Clarify host smoke-test evidence and remaining limitations.

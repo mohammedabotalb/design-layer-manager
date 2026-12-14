@@ -61,3 +61,6 @@ The tester subsequently reported that all four tools work in Photoshop 27.x on W
 
 ## v0.9.1 beta launcher refresh
 Replaced the oversized list with compact native radio choices and shortened guidance. Arabic labels and paragraphs avoid embedded Latin abbreviations, with separate right-justified static text controls. This is a mitigation, not certified RTL support. All 30 existing syntax/mock regression checks and six additional in-session launcher mocks passed (dispatch, language labels, cancellation and missing-file message). Photoshop rendering, sizing and dispatch need a new host smoke test; the four tool implementations are unchanged.
+
+## Reporting robustness and persisted regression coverage
+Expanded the checked-in regression suite to 48 checks (5 syntax checks, 43 mock assertions). Inventory and preflight now use matching padded hierarchical paths; both report a failed file close rather than falsely reporting a saved report. Inventory discards the numbered copy on report failure. Persisted mock tests now cover inventory hierarchy and numbering, source preservation, write/close failure, preflight mask warnings and unknown metadata, and bilingual launcher dispatch. These checks ran in an isolated JavaScript runtime, not Photoshop. Host testing remains required for the actual ExtendScript file API and Action Manager metadata.

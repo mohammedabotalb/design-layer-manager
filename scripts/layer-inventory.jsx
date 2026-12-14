@@ -46,7 +46,7 @@
         file.encoding="UTF-8";
         if(!file.open("w"))throw new Error("Cannot open inventory file.");
         try{if(!file.write("\uFEFF"+rows.join("\r\n")))throw new Error("Cannot write inventory.");}
-        finally{file.close();}
+        finally{if(file.close()===false)throw new Error("Cannot close inventory file; report may be incomplete.");}
         alert("Inventory saved: "+(rows.length-1)+" items.\n"+file.fsName+(copy?"\nNumbered copy is open; save it manually if desired.":""));
     }catch(e){
         if(copy){try{copy.close(SaveOptions.DONOTSAVECHANGES);}catch(ignore){}}

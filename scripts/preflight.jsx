@@ -27,10 +27,11 @@
         } catch (e) { return "unknown"; }
     }
     var rows = ["path,name,kind,visible,effective_visibility,opacity,blend_mode,clipped,user_mask,vector_mask,filter_mask,warnings"];
+    function pad(n) { var s=String(n); while(s.length<3)s="0"+s; return s; }
     var count = 0, warned = 0, groups = 0, unknownMasks = 0;
     function visit(parent, prefix, parentVisible) {
         for (var i = 0; i < parent.layers.length; i++) {
-            var layer = parent.layers[i], path = prefix + (i + 1);
+            var layer = parent.layers[i], path = prefix + pad(i + 1);
             var group = layer.typename === "LayerSet";
             var kind = group ? "group" : read(function () { return String(layer.kind); });
             var visible = read(function () { return layer.visible; });
@@ -65,7 +66,7 @@
         file.encoding="UTF-8";
         if(!file.open("w"))throw new Error("Cannot open report file.");
         try { if(!file.write("\uFEFF"+rows.join("\r\n")))throw new Error("Cannot write report."); }
-        finally { file.close(); }
+        finally { if(file.close()===false)throw new Error("Cannot close report file; report may be incomplete."); }
         alert("Preflight complete.\nLayers and groups: "+count+"\nGroups: "+groups+"\nRows with warnings: "+warned+"\nRows with incomplete mask metadata: "+unknownMasks+"\n"+file.fsName+"\nWarnings are advisory, not a fidelity certification.");
     } catch(e) { alert("Preflight failed: "+e.message); }
 }());
