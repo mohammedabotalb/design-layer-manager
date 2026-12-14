@@ -8,12 +8,12 @@
  do {dir=new Folder(root.fsName+'/DLM-'+stamp+'-'+n++);}while(dir.exists);
  if(!dir.create()){alert('Cannot create output folder.');return;}
  function clean(s){return String(s).replace(/[\\\/:*?"<>|\x00-\x1f]/g,'_').replace(/^\s+|[.\s]+$/g,'').substr(0,70)||'layer';}
- function csv(s){return '"'+String(s).replace(/"/g,'""')+'"';}
+ function csv(s){s=String(s);if(/^[\s]*[=+\-@]/.test(s)||/^[\t\r\n]/.test(s))s="'"+s;return '"'+String(s).replace(/"/g,'""')+'"';}
  var rows=['index,name,file,status'], count=0, errors=0, old=app.displayDialogs;
  try {
  app.displayDialogs=DialogModes.NO;
  for(var i=0;i<src.layers.length;i++){
- var name=src.layers[i].name, file=('0000'+(i+1)).slice(-4)+'-'+clean(name)+'.png', copy=null, status='exported';
+ var name=src.layers[i].name, file=(i+1<10000?('0000'+(i+1)).slice(-4):String(i+1))+'-'+clean(name)+'.png', copy=null, status='exported';
  if(!src.layers[i].visible){rows.push([i+1,csv(name),'',csv('hidden; skipped')].join(','));continue;}
  try{
  app.activeDocument=src; copy=src.duplicate('DLM temporary',false); app.activeDocument=copy;
