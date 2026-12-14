@@ -1,6 +1,6 @@
 # Design Layer Manager
 
-Experimental v0.8.0 prototype for Adobe Photoshop desktop. One real Photoshop 27.x export and rebuild round trip was verified: the returned PSD contained 19 layers with matching names, stacking order, bounds and an identical stored RGB composite. See testing notes for scope and limitations.
+Experimental v0.9.0 prototype for Adobe Photoshop desktop. One real Photoshop 27.x export and rebuild round trip was verified: the returned PSD contained 19 layers with matching names, stacking order, bounds and an identical stored RGB composite. See testing notes for scope and limitations.
 
 [Arabic user guide / دليل الاستخدام بالعربية](docs/guide-ar.md)
 
@@ -22,6 +22,9 @@ Download the JSX file you want. Open a disposable PSD in Photoshop desktop, choo
 
 ## Export progress
 The exporter attempts to open a progress palette with cooperative cancellation between layers. Completed PNGs are retained; cancelled or unprocessed layers are recorded in the manifest. If the palette cannot open, export continues without it. Native Photoshop saves may block UI events. Per-layer disposable copies are retained for isolation; no speed or memory improvement is claimed. Photoshop host validation is pending.
+
+## Validation package
+Run `node tests/regression.js` with Node.js 18+ for reproducible mock and syntax checks. Follow the [Photoshop 27 acceptance checklist](docs/acceptance-v0.9.md) or [Arabic checklist](docs/acceptance-v0.9-ar.md) for actual host validation. This is a test-ready prototype, not a stable release.
 
 ## Help test or contribute
 Independent test reports are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, reproducible test reporting, privacy guidance and contribution scope. Use GitHub Issues to report bugs and compatibility observations.

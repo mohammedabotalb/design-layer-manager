@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.0 (experimental validation package)
+- Preserve existing tool behavior; add repeatable mock regressions and syntax checks.
+- Add consolidated English and Arabic Photoshop 27 acceptance checklists.
+- Host validation pending; not a stable release.
+
 ## 0.8.0 (experimental)
 - Add progress palette and cooperative cancellation between layers.
 - Retain completed PNGs and record unprocessed rows; stop after temporary document cleanup failures.

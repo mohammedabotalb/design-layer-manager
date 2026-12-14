@@ -49,3 +49,6 @@ Host acceptance pending: run default and custom export on a disposable PSD; chec
 
 ## Export progress and cleanup (v0.8.0)
 Nine mock assertions passed for ordinary completion, cancellation between layers, manifest cancellation statuses, cleanup-failure stop, palette fallback and restored mock source state. Syntax checked outside Photoshop. Host testing pending: verify palette visibility and responsiveness, cancel during a large export, inspect manifest and completed PNGs, ensure no original document changes, verify clean exit and dialog settings. Native saves may block cancellation. No actual performance benchmark or ICC preservation improvement is claimed.
+
+## v0.9.0 validation package
+30 checks (5 syntax checks and 25 mock assertions) passed in an isolated JavaScript runtime against the v0.8.0 tool code. The same regression function is retained in tests/regression.js and can be run with Node.js 18+. Launcher version text is updated for v0.9.0; no new tool behavior is claimed. Photoshop host tests for the current version remain pending. See docs/acceptance-v0.9.md.

@@ -1,6 +1,8 @@
 # دليل استخدام Design Layer Manager
 
-نسخة تجريبية 0.8.0 لبرنامج Adobe Photoshop على الكمبيوتر. [English README](../README.md).
+نسخة تجريبية 0.9.0 لبرنامج Adobe Photoshop على الكمبيوتر. [English README](../README.md).
+
+[خطوات اختبار النسخة](acceptance-v0.9-ar.md)
 
 ## التشغيل
 1. نزّل المشروع كاملاً بصيغة ZIP من زر Code في GitHub وفك الضغط.
