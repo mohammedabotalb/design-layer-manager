@@ -1,0 +1,2 @@
+# Manual acceptance tests (pending)
+Use a disposable 800 x 600 RGB 8-bit PSD with an off-center transparent layer, text, group with hidden child, hidden top-level layer and locked background. Verify exports retain dimensions, position and transparency where appropriate; confirm hidden layers are skipped and original visibility/order is unchanged. Test duplicate and Arabic names, repeated runs, cancellation and rejection of CMYK/16-bit documents. Record Photoshop version, OS and pass/fail. No runtime tests performed yet.
