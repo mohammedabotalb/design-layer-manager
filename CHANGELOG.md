@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.1 (beta)
+- Compact launcher with shorter Arabic-only tool labels and guidance; attempt right-justified Arabic paragraphs.
+- Clarify host smoke-test evidence and remaining limitations.
+- 30 existing regression checks and six additional launcher mock checks passed. Updated UI host verification pending.
+- No changes to export, rebuild, inventory or preflight implementations.
+
 ## 0.9.0 (experimental validation package)
 - Preserve existing tool behavior; add repeatable mock regressions and syntax checks.
 - Add consolidated English and Arabic Photoshop 27 acceptance checklists.
