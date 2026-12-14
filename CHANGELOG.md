@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 (experimental)
+- Add read-only group, mask and layer dependency preflight CSV report.
+- Add preflight to the unified launcher.
+- Check syntax and seven mock assertions outside Photoshop; host validation remains pending.
+- Do not alter or restore editable masks; report unsupported and unknown cases.
+
 ## 0.4.0 (experimental)
 - Add unified ScriptUI launcher for export, reconstruction, and inventory/numbering.
 - Document setup and launcher acceptance cases. Runtime validation pending.

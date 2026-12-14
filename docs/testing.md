@@ -33,3 +33,8 @@ A tester returned the saved PSD after running the v0.3.0 rebuild script in the r
 
 ## Unified launcher acceptance (pending)
 Open scripts/design-layer-manager.jsx through File > Scripts > Browse from a fully extracted repository. Verify each of the three choices launches its corresponding script after the dialog closes. Check selection changes, cancellation, a missing sibling script, no active document, and that the launcher does not modify the source itself. JavaScript syntax was checked outside Photoshop; ScriptUI behavior and evalFile dispatch still require Photoshop runtime verification.
+
+## Preflight / group and mask audit (v0.5.0)
+Outside Photoshop, JavaScript syntax checks and seven mock assertions passed: formula-like names are escaped, clipping and known masks produce warnings, hidden parent visibility propagates, unavailable mask metadata is reported, counts match, and the mock source visibility remains unchanged. These tests do not validate Photoshop Action Manager keys or ScriptUI.
+
+Photoshop acceptance pending: create nested groups, hidden parents, clipping layers, pixel masks, vector masks, smart filters, adjustment layers and non-normal blends. Run scripts/preflight.jsx, inspect the CSV against the Layers panel, and verify original document history, selection, visibility, masks and ordering remain unchanged. Compare known mask flags; record unknown values explicitly. Test cancellation and unwritable destinations. Launcher acceptance now covers four tools.

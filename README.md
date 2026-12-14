@@ -1,15 +1,17 @@
 # Design Layer Manager
 
-Experimental v0.4.0 prototype for Adobe Photoshop desktop. One real Photoshop 27.x export and rebuild round trip was verified: the returned PSD contained 19 layers with matching names, stacking order, bounds and an identical stored RGB composite. See testing notes for scope and limitations.
+Experimental v0.5.0 prototype for Adobe Photoshop desktop. One real Photoshop 27.x export and rebuild round trip was verified: the returned PSD contained 19 layers with matching names, stacking order, bounds and an identical stored RGB composite. See testing notes for scope and limitations.
 
 ## Unified launcher (new)
-Download the repository as ZIP and extract it. In Photoshop choose File > Scripts > Browse and open `scripts/design-layer-manager.jsx`. The launcher offers the three existing tools in one dialog; keep all scripts in the same directory. It is a ScriptUI dialog, not an installable or dockable UXP panel. Launcher runtime validation is pending.
+Download the repository as ZIP and extract it. In Photoshop choose File > Scripts > Browse and open `scripts/design-layer-manager.jsx`. The launcher offers the four tools in one dialog; keep all scripts in the same directory. It is a ScriptUI dialog, not an installable or dockable UXP panel. Launcher runtime validation is pending.
 
 ## Tools
 - [Export layers](scripts/export-layers.jsx): export visible top-level layers and groups as separate full-canvas PNGs using disposable document copies. Preserve placement and write a CSV manifest.
 - [Layer inventory](scripts/layer-inventory.jsx): recursively inventory layers and nested groups in top-to-bottom order, recording local and effective visibility. Optionally open a separately numbered document copy without changing the original or rearranging the stack. Locked Background layers are preserved.
 
 - [Rebuild layers](scripts/rebuild-layers.jsx): open a new unsaved layered document from numbered full-canvas PNGs, highest index at bottom. Save as PSD manually after inspecting.
+
+- [Preflight](scripts/preflight.jsx): read-only CSV audit of nested groups, clipping, blend modes, opacity, visibility and available mask metadata. Missing metadata is reported as unknown, not as no mask. Warnings are advisory and do not block export or guarantee fidelity. No mask editing or restoration is implemented.
 
 All scripts run locally without network requests. CSV values that resemble spreadsheet formulas are escaped.
 

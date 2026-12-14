@@ -1,13 +1,14 @@
 #target photoshop
-// Design Layer Manager v0.4.0 - experimental launcher
+// Design Layer Manager v0.5.0 - experimental launcher
 (function () {
     var base = new File($.fileName).parent;
     var tools = [
         {name:"Export Layers", description:"Export visible top-level layers as full-canvas PNGs.", file:"export-layers.jsx"},
         {name:"Rebuild PSD", description:"Rebuild a raster-layer document from numbered PNGs.", file:"rebuild-layers.jsx"},
-        {name:"Layer Inventory / Organizer", description:"Inspect layer hierarchy or open a numbered copy.", file:"layer-inventory.jsx"}
+        {name:"Layer Inventory / Organizer", description:"Inspect layer hierarchy or open a numbered copy.", file:"layer-inventory.jsx"},
+        {name:"Preflight / Mask & Group Audit", description:"Check masks, groups, clipping and blend risks without editing.", file:"preflight.jsx"}
     ];
-    var win = new Window("dialog", "Design Layer Manager | v0.4.0");
+    var win = new Window("dialog", "Design Layer Manager | v0.5.0");
     win.orientation = "column";
     win.alignChildren = ["fill","top"];
     win.spacing = 12;
@@ -19,7 +20,7 @@
     panel.alignChildren = ["fill","top"];
     panel.margins = 12;
     var list = panel.add("listbox", undefined, []);
-    list.preferredSize = [350,100];
+    list.preferredSize = [350,120];
     for(var i=0;i<tools.length;i++) list.add("item",tools[i].name);
     list.selection = 0;
     var description = panel.add("statictext", undefined, tools[0].description, {multiline:true});
