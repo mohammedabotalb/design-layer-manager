@@ -16,6 +16,9 @@ All scripts run locally without network requests. CSV values that resemble sprea
 ## Run
 Download the JSX file you want. Open a disposable PSD in Photoshop desktop, choose File > Scripts > Browse, select the JSX, and follow the prompts. The exporter requires an 8-bit RGB document. For inventory, leave the numbering checkbox off for a read-only report. Save a numbered copy manually if desired.
 
+## Help test or contribute
+Independent test reports are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, reproducible test reporting, privacy guidance and contribution scope. Use GitHub Issues to report bugs and compatibility observations.
+
 ## Limitations
 One export/rebuild round trip passed stored-composite and layer metadata comparisons; inventory runtime tests and broader rebuild acceptance cases remain pending. PNG reconstruction creates raster layers, not original editable text, vectors, masks or smart objects. Color profile handling needs further validation. Groups export as composites; hidden layers are skipped. Clipping masks, adjustment layers, cross-layer blend modes and artboards are not supported for faithful reconstruction. No automatic segmentation or reconstruction of occluded objects. Large files may be slow. No automatic semantic reordering: layer order can change the visual result. These are scripts, not an installable panel.
 
