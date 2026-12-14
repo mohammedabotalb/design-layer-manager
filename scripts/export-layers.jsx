@@ -53,6 +53,14 @@
     var n=0, stamp=new Date().getTime(), dir;
     do {dir=new Folder(root.fsName+"/DLM-"+stamp+"-"+n++);}while(dir.exists);
     if(!dir.create()){alert("Cannot create output folder.");return;}
+    // A persistent marker prevents automatic rebuild of interrupted exports.
+    var marker=new File(dir.fsName+"/DLM-export-incomplete.txt"), markerOpened=false, markerReady=false;
+    try{
+        markerOpened=marker.open("w");
+        if(markerOpened)markerReady=marker.write("Export in progress. Do not rebuild automatically.")===true;
+    }catch(e){markerReady=false;}
+    finally{if(markerOpened){try{if(marker.close()===false)markerReady=false;}catch(e){markerReady=false;}}}
+    if(!markerReady){alert("Cannot create export safety marker. No PNGs created.\n"+dir.fsName);return;}
     var rows=["index,name,file,status"], count=0, errors=0, skipped=0, old=app.displayDialogs;
     var cancelled=false, fatal="", progress=null, bar=null, statusText=null, completed=0;
     function tick(text) {
@@ -109,5 +117,9 @@
     try{opened=log.open("w");if(opened)ok=log.write("\uFEFF"+rows.join("\r\n"))===true;}
     catch(e){ok=false;}
     finally{if(opened){try{if(log.close()===false)ok=false;}catch(e){ok=false;}}}
-    alert("Exported: "+count+"\nSkipped: "+skipped+"\nErrors: "+errors+"\nManifest: "+(ok?"saved":"failed")+"\n"+(fatal?"Stopped: "+fatal+"\n":cancelled?"Cancelled: partial export.\n":"")+dir.fsName);
+    // A successful manifest, including deliberate cancellation, describes this run.
+    // Keep the marker if reporting or cleanup failed.
+    var markerCleared=false;
+    if(ok&&!fatal){try{markerCleared=marker.remove()===true;}catch(e){markerCleared=false;}}
+    alert("Exported: "+count+"\nSkipped: "+skipped+"\nErrors: "+errors+"\nManifest: "+(ok?"saved":"failed")+"\n"+(!markerCleared?"Safety marker retained; rebuild is blocked.\n":"")+(fatal?"Stopped: "+fatal+"\n":cancelled?"Cancelled: partial export.\n":"")+dir.fsName);
 }());

@@ -70,3 +70,6 @@ Added a deterministic dependency-free Node build that embeds the four existing t
 
 ## Rebuild manifest guard
 56 regression and 10 standalone checks passed outside Photoshop. New cases cover BOM, quoted fields including multiline names, missing/extra numbered PNG files, failed export warnings, malformed/unreadable manifests and missing row indices. Manifest-free folders remain supported with a warning. The guard checks inventory consistency only, not pixel fidelity or whether a valid-looking manifest was truncated exactly at a row boundary. Host validation of ExtendScript UTF-8 reading and filename decoding is pending.
+
+## Interrupted export guard
+62 regression checks and 10 standalone checks passed outside Photoshop. The exporter writes a safety marker before opening temporary documents and removes it only after successful manifest writing and cleanup. Deliberate cancellation with a successfully saved manifest permits a warned partial rebuild. Marker creation failure prevents PNG writes; removal failure is reported and rebuild remains blocked. Host file API behavior and crash durability remain unverified; the marker does not replace content validation.

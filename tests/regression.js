@@ -48,9 +48,9 @@ function regression(scripts) {
         function W(type){return control(type);}
         function Folder(p){this.fsName=p;this.exists=false;this.create=()=>{folders++;return true;};}
         Folder.selectDialog=()=>cfg.cancelFolder?null:{fsName:"/tmp"};
-        function F(p){this.fsName=p;Object.defineProperty(this,"exists",{get:()=>p in written});this.open=()=>true;this.write=s=>{written[p]=s;return !cfg.manifestFail;};this.close=()=>true;this.remove=()=>delete written[p];}
+        function F(p){this.fsName=p;Object.defineProperty(this,"exists",{get:()=>p in written});this.open=()=>!(cfg.markerFail&&p.endsWith(".txt"));this.write=s=>{written[p]=s;return !(cfg.manifestFail&&p.endsWith(".csv"));};this.close=()=>true;this.remove=()=>cfg.markerRemoveFail&&p.endsWith(".txt")?false:delete written[p];}
         new Function("app","Window","Folder","File","DocumentMode","BitsPerChannelType","DialogModes","PNGSaveOptions","Extension","SaveOptions","alert",strip(scripts["scripts/export-layers.jsx"]))(app,W,Folder,F,{RGB:1},{EIGHT:8},{NO:0},function(){},{LOWERCASE:1},{DONOTSAVECHANGES:1},x=>alerts.push(x));
-        return {pngs,folders,alerts,duplicateCount,manifest:Object.entries(written).find(([k])=>k.endsWith(".csv"))?.[1]||"",partial:Object.values(written).includes("partial"),restored:app.activeDocument===src&&app.displayDialogs==="original"&&JSON.stringify(layers)===before};
+        return {pngs,folders,alerts,duplicateCount,marker:Object.keys(written).some(p=>p.endsWith("DLM-export-incomplete.txt")),manifest:Object.entries(written).find(([k])=>k.endsWith(".csv"))?.[1]||"",partial:Object.values(written).includes("partial"),restored:app.activeDocument===src&&app.displayDialogs==="original"&&JSON.stringify(layers)===before};
     }
     const a=exportMock(), b=exportMock({custom:true,selected:[1,3],hidden:true,generic:true}), c=exportMock({custom:true,selected:2,noGroups:true}), d=exportMock({fail:2}), e=exportMock({cancelProgress:true}), f=exportMock({cleanup:true}), g=exportMock({noPalette:true}), h=exportMock({manifestFail:true}), i=exportMock({cancelSettings:true}), j=exportMock({cancelFolder:true}), k=exportMock({cmyk:true}), l=exportMock({noDoc:true}), m=exportMock({custom:true,selected:0});
     check("default visible export and original indices",a.pngs.join()==="0001-=Title.png,0003-Group.png,0004-Background.png");
@@ -70,9 +70,15 @@ function regression(scripts) {
     check("no document refused",l.folders===0&&l.alerts[0].includes("Open a document"));
     check("single selection",m.pngs.join()==="0001-=Title.png");
     check("mock source and dialog state restored",[a,b,c,d,e,f,g,h,i,j,k,l,m].every(x=>x.restored));
+    check("export safety marker cleared on completion and cancellation",!a.marker&&!e.marker);
+    check("export safety marker retained on manifest failure",h.marker&&h.alerts[0].includes("rebuild is blocked"));
+    check("export safety marker retained on cleanup failure",f.marker);
+    const markerFail=exportMock({markerFail:true}), markerRemoveFail=exportMock({markerRemoveFail:true});
+    check("marker creation failure stops before PNG writes",markerFail.pngs.length===0&&markerFail.duplicateCount===0&&markerFail.alerts[0].includes("Cannot create export safety marker"));
+    check("marker removal failure blocks rebuild and reports warning",markerRemoveFail.marker&&markerRemoveFail.alerts[0].includes("rebuild is blocked"));
     function rebuildMock(cfg={}) {
         const alerts=[], opened=[], closed=[], confirms=[];
-        function F(name){this.name=name.split("/").pop();this.fsName="/tmp/"+this.name;this.exists=this.name==="manifest.csv"&&cfg.manifest!==undefined;this.open=()=>!cfg.readFail;this.read=()=>cfg.manifest;this.close=()=>true;}F.decode=s=>s;
+        function F(name){this.name=name.split("/").pop();this.fsName="/tmp/"+this.name;this.exists=(this.name==="manifest.csv"&&cfg.manifest!==undefined)||(this.name==="DLM-export-incomplete.txt"&&!!cfg.marker);this.open=()=>!cfg.readFail;this.read=()=>cfg.manifest;this.close=()=>true;}F.decode=s=>s;
         const files=(cfg.names||["0001-Top.png","0003-Bottom.png","manifest.csv"]).map(n=>new F(n));
         const unit=n=>({as:()=>n});
         const original={fullName:new F("original.psd")};
@@ -111,6 +117,8 @@ function regression(scripts) {
     check("unreadable manifest blocked",mr.opened.length===0&&mr.alerts[0].includes("Cannot read manifest"));
     check("manual PNG folder still supported with warning",n.confirms[0].includes("No manifest found")&&n.opened.length===2);
 
+    const blocked=rebuildMock({marker:true});
+    check("incomplete export marker blocks before opening PNGs",blocked.opened.length===0&&blocked.alerts[0].includes("Export safety marker found"));
     function reportMock(tool,cfg={}) {
         const alerts=[],writes=[],closed=[];
         const layer=(name,id,extra={})=>({name,id,typename:"ArtLayer",visible:true,kind:"LayerKind.NORMAL",opacity:100,blendMode:"BlendMode.NORMAL",grouped:false,...extra});

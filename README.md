@@ -24,6 +24,8 @@ All scripts run locally without network requests. CSV values that resemble sprea
 Download the JSX file you want. Open a disposable PSD in Photoshop desktop, choose File > Scripts > Browse, select the JSX, and follow the prompts. The exporter requires an 8-bit RGB document. For inventory, leave the numbering checkbox off for a read-only report. Save a numbered copy manually if desired.
 
 ## Export progress
+New exports create an incomplete-run safety marker before writing PNGs. The marker is removed only after the manifest is saved and temporary-document cleanup succeeds. Rebuild refuses folders containing the marker; repeat the export into a fresh folder rather than deleting it blindly. Older folders without markers still use manifest checks. This is a conservative guard, not proof of crash-proof filesystem durability.
+
 The exporter attempts to open a progress palette with cooperative cancellation between layers. Completed PNGs are retained; cancelled or unprocessed layers are recorded in the manifest. If the palette cannot open, export continues without it. Native Photoshop saves may block UI events. Per-layer disposable copies are retained for isolation; no speed or memory improvement is claimed. Photoshop host validation is pending.
 
 ## Validation package

@@ -3,6 +3,7 @@
 (function () {
     var folder=Folder.selectDialog("Choose the folder containing numbered DLM PNGs");
     if(!folder)return;
+    if(new File(folder.fsName+"/DLM-export-incomplete.txt").exists){alert("Export safety marker found. This run may be interrupted or its report incomplete. Use a fresh export folder. No documents opened.");return;}
     var files=folder.getFiles(function(f){return f instanceof File && /^\d+-.*\.png$/i.test(f.name);});
     function index(f){return parseInt(f.name.split("-")[0],10);}
     function label(f){return File.decode(f.name).replace(/^\d+-/,"").replace(/\.png$/i,"");}
