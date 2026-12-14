@@ -1,6 +1,6 @@
 # Design Layer Manager
 
-Experimental v0.6.0 prototype for Adobe Photoshop desktop. One real Photoshop 27.x export and rebuild round trip was verified: the returned PSD contained 19 layers with matching names, stacking order, bounds and an identical stored RGB composite. See testing notes for scope and limitations.
+Experimental v0.7.0 prototype for Adobe Photoshop desktop. One real Photoshop 27.x export and rebuild round trip was verified: the returned PSD contained 19 layers with matching names, stacking order, bounds and an identical stored RGB composite. See testing notes for scope and limitations.
 
 [Arabic user guide / دليل الاستخدام بالعربية](docs/guide-ar.md)
 
@@ -8,7 +8,7 @@ Experimental v0.6.0 prototype for Adobe Photoshop desktop. One real Photoshop 27
 Download the repository as ZIP and extract it. In Photoshop choose File > Scripts > Browse and open `scripts/design-layer-manager.jsx`. The launcher offers the four tools in one dialog with an English/Arabic language selector; individual tool dialogs and CSV reports remain English. Arabic rendering and bidirectional layout require host testing; keep all scripts in the same directory. It is a ScriptUI dialog, not an installable or dockable UXP panel. Launcher runtime validation is pending. Language changes are session-only.
 
 ## Tools
-- [Export layers](scripts/export-layers.jsx): export visible top-level layers and groups as separate full-canvas PNGs using disposable document copies. Preserve placement and write a CSV manifest.
+- [Export layers](scripts/export-layers.jsx): choose all eligible top-level layers or a custom selection. Optionally include hidden layers or exclude groups; choose original-name or generic-name filenames. Export full-canvas PNGs from disposable copies, retain original numeric stack indices, and record all skipped and failed rows in a CSV manifest.
 - [Layer inventory](scripts/layer-inventory.jsx): recursively inventory layers and nested groups in top-to-bottom order, recording local and effective visibility. Optionally open a separately numbered document copy without changing the original or rearranging the stack. Locked Background layers are preserved.
 
 - [Rebuild layers](scripts/rebuild-layers.jsx): open a new unsaved layered document from numbered full-canvas PNGs, highest index at bottom. Save as PSD manually after inspecting.
@@ -24,6 +24,6 @@ Download the JSX file you want. Open a disposable PSD in Photoshop desktop, choo
 Independent test reports are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, reproducible test reporting, privacy guidance and contribution scope. Use GitHub Issues to report bugs and compatibility observations.
 
 ## Limitations
-One export/rebuild round trip passed stored-composite and layer metadata comparisons; inventory runtime tests and broader rebuild acceptance cases remain pending. PNG reconstruction creates raster layers, not original editable text, vectors, masks or smart objects. Color profile handling needs further validation. Groups export as composites; hidden layers are skipped. Clipping masks, adjustment layers, cross-layer blend modes and artboards are not supported for faithful reconstruction. No automatic segmentation or reconstruction of occluded objects. Large files may be slow. No automatic semantic reordering: layer order can change the visual result. These are scripts, not an installable panel.
+One export/rebuild round trip passed stored-composite and layer metadata comparisons; inventory runtime tests and broader rebuild acceptance cases remain pending. PNG reconstruction creates raster layers, not original editable text, vectors, masks or smart objects. Color profile handling needs further validation. Groups export as composites or can be excluded; hidden top-level layers are skipped by default. Explicitly including hidden layers changes their visibility in exported copies only. A partial export, a generic-name export or one including hidden layers cannot be assumed to reconstruct original names or appearance. Nested group children are not separately selectable. Canvas size is intentionally fixed to the original. Clipping masks, adjustment layers, cross-layer blend modes and artboards are not supported for faithful reconstruction. No automatic segmentation or reconstruction of occluded objects. Large files may be slow. No automatic semantic reordering: layer order can change the visual result. These are scripts, not an installable panel.
 
 See [manual tests](docs/testing.md) and [changelog](CHANGELOG.md). Licensed under [MIT](LICENSE).

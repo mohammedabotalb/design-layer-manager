@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0 (experimental)
+- Add export settings for all eligible or selected top-level layers, optional hidden layers, group exclusion and filename style.
+- Preserve full canvas and original stack indices; report skipped rows and manifest write failures.
+- Remove incomplete output on a handled save error when possible.
+- Pass 11 mock assertions; Photoshop runtime validation pending.
+
 ## 0.6.0 (experimental)
 - Add English/Arabic switching in the unified launcher and Arabic usage documentation.
 - Preserve selected tool when switching languages; localize launcher errors.
