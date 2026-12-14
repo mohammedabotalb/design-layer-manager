@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Check PNG signatures, IHDR CRC and matching canvas dimensions before opening reconstruction inputs.
+- Add eight mock checks; regenerate standalone distribution.
 - Add an incomplete-export safety marker to block rebuild after interrupted runs, manifest failure or temporary-document cleanup failure.
 - Add six regression checks and regenerate standalone distribution.
 - Validate export manifest against numbered PNG files before rebuilding; warn about omitted or failed rows and missing manifests.

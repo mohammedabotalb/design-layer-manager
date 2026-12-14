@@ -78,7 +78,20 @@ function regression(scripts) {
     check("marker removal failure blocks rebuild and reports warning",markerRemoveFail.marker&&markerRemoveFail.alerts[0].includes("rebuild is blocked"));
     function rebuildMock(cfg={}) {
         const alerts=[], opened=[], closed=[], confirms=[];
-        function F(name){this.name=name.split("/").pop();this.fsName="/tmp/"+this.name;this.exists=(this.name==="manifest.csv"&&cfg.manifest!==undefined)||(this.name==="DLM-export-incomplete.txt"&&!!cfg.marker);this.open=()=>!cfg.readFail;this.read=()=>cfg.manifest;this.close=()=>true;}F.decode=s=>s;
+        function pngBytes(name){
+            const w=cfg.headerMismatch&&name==="0001-Top.png"?10:cfg.zeroSize?0:800, h=600;
+            const bytes=[137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82];
+            function put(n){bytes.push((n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255);}
+            put(w);put(h);bytes.push(8,6,0,0,0);
+            let crc=-1;
+            for(let k=12;k<29;k++){crc^=bytes[k];for(let b=0;b<8;b++)crc=(crc>>>1)^((crc&1)?0xEDB88320:0);}
+            put((crc^-1)>>>0);
+            if(cfg.badSignature)bytes[0]=0;
+            if(cfg.badCrc)bytes[29]^=1;
+            if(cfg.badIhdr)bytes[12]=0;
+            return String.fromCharCode(...(cfg.shortHeader?bytes.slice(0,20):bytes));
+        }
+        function F(name){this.name=name.split("/").pop();this.fsName="/tmp/"+this.name;this.exists=(this.name==="manifest.csv"&&cfg.manifest!==undefined)||(this.name==="DLM-export-incomplete.txt"&&!!cfg.marker);this.open=()=>this.name==="manifest.csv"?!cfg.readFail:!cfg.pngReadFail;this.read=()=>this.name==="manifest.csv"?cfg.manifest:pngBytes(this.name);this.close=()=>true;}F.decode=s=>s;
         const files=(cfg.names||["0001-Top.png","0003-Bottom.png","manifest.csv"]).map(n=>new F(n));
         const unit=n=>({as:()=>n});
         const original={fullName:new F("original.psd")};
@@ -117,6 +130,15 @@ function regression(scripts) {
     check("unreadable manifest blocked",mr.opened.length===0&&mr.alerts[0].includes("Cannot read manifest"));
     check("manual PNG folder still supported with warning",n.confirms[0].includes("No manifest found")&&n.opened.length===2);
 
+    check("PNG header reports canvas size",n.confirms[0].includes("800 x 600 px"));
+    const badSig=rebuildMock({badSignature:true}),short=rebuildMock({shortHeader:true}),crc=rebuildMock({badCrc:true}),hdr=rebuildMock({badIhdr:true}),dim=rebuildMock({headerMismatch:true}),zero=rebuildMock({zeroSize:true}),unread=rebuildMock({pngReadFail:true});
+    check("bad PNG signature blocks before open",badSig.opened.length===0&&badSig.alerts[0].includes("signature/header"));
+    check("truncated PNG header blocks",short.opened.length===0&&short.alerts[0].includes("signature/header"));
+    check("PNG header CRC mismatch blocks",crc.opened.length===0&&crc.alerts[0].includes("CRC mismatch"));
+    check("invalid IHDR blocks",hdr.opened.length===0&&hdr.alerts[0].includes("Invalid PNG IHDR"));
+    check("mismatched PNG header dimensions block before open",dim.opened.length===0&&dim.alerts[0].includes("dimensions differ"));
+    check("zero PNG dimension blocked",zero.opened.length===0&&zero.alerts[0].includes("Invalid PNG dimensions"));
+    check("PNG read failure blocked",unread.opened.length===0&&unread.alerts[0].includes("Cannot read PNG"));
     const blocked=rebuildMock({marker:true});
     check("incomplete export marker blocks before opening PNGs",blocked.opened.length===0&&blocked.alerts[0].includes("Export safety marker found"));
     function reportMock(tool,cfg={}) {

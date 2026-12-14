@@ -73,3 +73,6 @@ Added a deterministic dependency-free Node build that embeds the four existing t
 
 ## Interrupted export guard
 62 regression checks and 10 standalone checks passed outside Photoshop. The exporter writes a safety marker before opening temporary documents and removes it only after successful manifest writing and cleanup. Deliberate cancellation with a successfully saved manifest permits a warned partial rebuild. Marker creation failure prevents PNG writes; removal failure is reported and rebuild remains blocked. Host file API behavior and crash durability remain unverified; the marker does not replace content validation.
+
+## PNG header validation
+70 regression checks and 10 standalone checks passed outside Photoshop. Rebuild now reads only 33 bytes per numbered PNG to verify signature, first IHDR chunk, CRC and dimensions before opening Photoshop documents. Tests cover malformed headers, truncation, CRC, inconsistent or zero dimensions and read failure. This is a header check, not a full image integrity or color-profile check. Host verification of binary File.read is pending. References: https://www.w3.org/TR/png/ and https://extendscript.docsforadobe.dev/file-system-access/file-object/.

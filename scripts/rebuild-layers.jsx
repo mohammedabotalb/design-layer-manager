@@ -76,6 +76,35 @@
     var summary;
     try{summary=manifestSummary();}
     catch(e){alert("Manifest check failed: "+e.message+"\nNo documents opened.");return;}
+    // Check the PNG signature and IHDR chunk before opening a Photoshop document.
+    // This checks the header, not IDAT pixels, ICC data or the complete PNG stream.
+    function pngHeader(file){
+        file.encoding="BINARY";
+        if(!file.open("r"))throw new Error("Cannot read PNG: "+file.name);
+        var data;
+        try{file.encoding="BINARY";data=file.read(33);}
+        finally{if(file.close()===false)throw new Error("Cannot close PNG: "+file.name);}
+        if(data.length!==33||data.substr(0,8)!=="\x89PNG\r\n\x1a\n")throw new Error("Invalid or truncated PNG signature/header: "+file.name);
+        function u32(i){return data.charCodeAt(i)*16777216+data.charCodeAt(i+1)*65536+data.charCodeAt(i+2)*256+data.charCodeAt(i+3);}
+        if(u32(8)!==13||data.substr(12,4)!=="IHDR")throw new Error("Invalid PNG IHDR: "+file.name);
+        var crc=-1;
+        for(var k=12;k<29;k++){
+            crc^=data.charCodeAt(k);
+            for(var bit=0;bit<8;bit++)crc=(crc>>>1)^((crc&1)?0xEDB88320:0);
+        }
+        if(((crc^-1)>>>0)!==u32(29))throw new Error("PNG header CRC mismatch: "+file.name);
+        var width=u32(16),height=u32(20);
+        if(width<1||height<1||width>2147483647||height>2147483647)throw new Error("Invalid PNG dimensions: "+file.name);
+        return {width:width,height:height};
+    }
+    try{
+        var expectedSize=pngHeader(files[0]);
+        for(var pi=1;pi<files.length;pi++){
+            var size=pngHeader(files[pi]);
+            if(size.width!==expectedSize.width||size.height!==expectedSize.height)throw new Error("PNG dimensions differ: "+files[pi].name);
+        }
+        summary+="\nPNG headers checked: "+expectedSize.width+" x "+expectedSize.height+" px.";
+    }catch(e){alert("PNG header check failed: "+e.message+"\nNo documents opened.");return;}
     // Avoid reopening and closing files already open in the user's session.
     function pathKey(f){var p=f.fsName;return $.os.toLowerCase().indexOf("windows")>=0?p.toLowerCase():p;}
     for(var d=0;d<app.documents.length;d++){
