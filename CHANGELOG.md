@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0 (experimental)
+- Add unified ScriptUI launcher for export, reconstruction, and inventory/numbering.
+- Document setup and launcher acceptance cases. Runtime validation pending.
+
 ## 0.3.0 (experimental)
 - Add numbered PNG-to-layered-document reconstruction script (Photoshop runtime testing pending).
 - Record verified real-world export dimensions, alpha, manifest and exact offline pixel comparison.
