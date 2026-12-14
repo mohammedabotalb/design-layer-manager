@@ -13,4 +13,11 @@ Verify exports retain dimensions, position and transparency where appropriate; c
 5. Run on a numbered copy again; check stable names. Test Arabic names, commas, quotes, formula-like names, duplicate names and output folder cancellation.
 6. Run twice; verify files are not overwritten. Check failure reporting on an unwritable folder.
 
-Record actual Photoshop version, OS, pass/fail, and any errors. No Photoshop runtime tests performed yet.
+Record actual Photoshop version, OS, pass/fail, and any errors. Full acceptance testing remains pending.
+
+## Initial runtime observation — 2026-12-14
+- Environment: Windows, Photoshop 27.x (version reported by tester).
+- Test: v0.2.0 exporter on an existing 19-layer design document.
+- Evidence: tester-provided screenshot of the output folder showing 19 numbered asset files and a manifest, 20 items total.
+- Result: basic output generation and numbered filenames observed. Full-canvas dimensions, actual alpha channels, manifest status values, compositing fidelity and source-document integrity have not been independently verified. The inventory script and other acceptance cases remain untested.
+- Next: inspect the actual exported PNGs and manifest locally; compare against the original document. No artwork, filenames from the design, or screenshot published here.
