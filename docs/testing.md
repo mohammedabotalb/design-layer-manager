@@ -52,3 +52,6 @@ Nine mock assertions passed for ordinary completion, cancellation between layers
 
 ## v0.9.0 validation package
 30 checks (5 syntax checks and 25 mock assertions) passed in an isolated JavaScript runtime against the v0.8.0 tool code. The same regression function is retained in tests/regression.js and can be run with Node.js 18+. Launcher version text is updated for v0.9.0; no new tool behavior is claimed. Photoshop host tests for the current version remain pending. See docs/acceptance-v0.9.md.
+
+## v0.9.0 launcher host observation — 2026-12-14
+Tester screenshots from the reported Photoshop 27.x / Windows environment show the main launcher opening and switching from English to Arabic, with all four tool labels and translated buttons displayed. Basic launch and language switching observed. Arabic layout is only a partial pass: labels and paragraphs remain left-aligned, and mixed Arabic/Latin strings (PSD, PNG, CSV) show bidirectional word-order issues. Review RTL layout and separate Latin abbreviations from Arabic prose before calling localization complete. The screenshots do not establish tool dispatch, actual export/rebuild behavior for v0.9.0, or inventory/preflight results. No screenshots or artwork published.
