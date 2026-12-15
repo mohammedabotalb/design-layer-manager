@@ -7,6 +7,10 @@
     var files=folder.getFiles(function(f){return f instanceof File && /^\d+-.*\.png$/i.test(f.name);});
     function index(f){return parseInt(f.name.split("-")[0],10);}
     function label(f){return File.decode(f.name).replace(/^\d+-/,"").replace(/\.png$/i,"");}
+    for(var ix=0;ix<files.length;ix++){
+        var number=index(files[ix]);
+        if(!isFinite(number)||number<1||number>2147483647){alert("Invalid layer index: "+files[ix].name);return;}
+    }
     files.sort(function(a,b){return index(b)-index(a);});
     if(!files.length){alert("No numbered PNG files found.");return;}
     for(var i=1;i<files.length;i++){
@@ -139,9 +143,10 @@
         }
         alert("Imported "+files.length+" layers.\n"+w+" x "+h+" px\nInspect the result, then save as PSD manually.");
     }catch(e){
-        if(source){try{source.close(SaveOptions.DONOTSAVECHANGES);}catch(ignore){}}
-        if(output){try{output.close(SaveOptions.DONOTSAVECHANGES);}catch(ignore2){}}
-        if(prev){try{app.activeDocument=prev;}catch(ignore3){}}
-        alert("Import failed: "+e.message);
+        var cleanup=[];
+        if(source){try{source.close(SaveOptions.DONOTSAVECHANGES);}catch(err){cleanup.push("Input document could not be closed: "+err.message);}}
+        if(output){try{output.close(SaveOptions.DONOTSAVECHANGES);}catch(err){cleanup.push("Incomplete output could not be closed: "+err.message);}}
+        if(prev){try{app.activeDocument=prev;}catch(err){cleanup.push("Previous document could not be restored: "+err.message);}}
+        alert("Import failed: "+e.message+(cleanup.length?"\nWARNING: "+cleanup.join("\n")+"\nCheck open documents before retrying.":""));
     }finally{app.displayDialogs=old;}
 }());

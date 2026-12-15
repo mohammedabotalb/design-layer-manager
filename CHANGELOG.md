@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Stop export and retain safety marker when a failed PNG cannot be removed; report reconstruction cleanup failures and reject invalid numeric layer indices.
+- Add four regression checks and regenerate standalone distribution.
 - Check PNG signatures, IHDR CRC and matching canvas dimensions before opening reconstruction inputs.
 - Add eight mock checks; regenerate standalone distribution.
 - Add an incomplete-export safety marker to block rebuild after interrupted runs, manifest failure or temporary-document cleanup failure.

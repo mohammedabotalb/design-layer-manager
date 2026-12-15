@@ -48,7 +48,7 @@ function regression(scripts) {
         function W(type){return control(type);}
         function Folder(p){this.fsName=p;this.exists=false;this.create=()=>{folders++;return true;};}
         Folder.selectDialog=()=>cfg.cancelFolder?null:{fsName:"/tmp"};
-        function F(p){this.fsName=p;Object.defineProperty(this,"exists",{get:()=>p in written});this.open=()=>!(cfg.markerFail&&p.endsWith(".txt"));this.write=s=>{written[p]=s;return !(cfg.manifestFail&&p.endsWith(".csv"));};this.close=()=>true;this.remove=()=>cfg.markerRemoveFail&&p.endsWith(".txt")?false:delete written[p];}
+        function F(p){this.fsName=p;Object.defineProperty(this,"exists",{get:()=>p in written});this.open=()=>!(cfg.markerFail&&p.endsWith(".txt"));this.write=s=>{written[p]=s;return !(cfg.manifestFail&&p.endsWith(".csv"));};this.close=()=>true;this.remove=()=>((cfg.markerRemoveFail&&p.endsWith(".txt"))||(cfg.partialRemoveFail&&p.endsWith(".png")))?false:delete written[p];}
         new Function("app","Window","Folder","File","DocumentMode","BitsPerChannelType","DialogModes","PNGSaveOptions","Extension","SaveOptions","alert",strip(scripts["scripts/export-layers.jsx"]))(app,W,Folder,F,{RGB:1},{EIGHT:8},{NO:0},function(){},{LOWERCASE:1},{DONOTSAVECHANGES:1},x=>alerts.push(x));
         return {pngs,folders,alerts,duplicateCount,marker:Object.keys(written).some(p=>p.endsWith("DLM-export-incomplete.txt")),manifest:Object.entries(written).find(([k])=>k.endsWith(".csv"))?.[1]||"",partial:Object.values(written).includes("partial"),restored:app.activeDocument===src&&app.displayDialogs==="original"&&JSON.stringify(layers)===before};
     }
@@ -76,6 +76,8 @@ function regression(scripts) {
     const markerFail=exportMock({markerFail:true}), markerRemoveFail=exportMock({markerRemoveFail:true});
     check("marker creation failure stops before PNG writes",markerFail.pngs.length===0&&markerFail.duplicateCount===0&&markerFail.alerts[0].includes("Cannot create export safety marker"));
     check("marker removal failure blocks rebuild and reports warning",markerRemoveFail.marker&&markerRemoveFail.alerts[0].includes("rebuild is blocked"));
+    const partialFailure=exportMock({fail:0,partialRemoveFail:true});
+    check("unremovable partial PNG stops further exports",partialFailure.duplicateCount===1&&partialFailure.partial&&partialFailure.marker&&partialFailure.alerts[0].includes("Incomplete PNG could not be removed"));
     function rebuildMock(cfg={}) {
         const alerts=[], opened=[], closed=[], confirms=[];
         function pngBytes(name){
@@ -97,8 +99,8 @@ function regression(scripts) {
         const original={fullName:new F("original.psd")};
         if(cfg.alreadyOpen)original.fullName=new F("0001-Top.png");
         const app={documents:[original],activeDocument:original,displayDialogs:"original",open(f){
-            opened.push(f.name); const doc={mode:1,bitsPerChannel:8,width:unit(cfg.mismatch&&f.name==="0001-Top.png"?10:800),height:unit(600),activeLayer:{isBackgroundLayer:true},close(){closed.push(f.name);},duplicate(){
-                const base={isBackgroundLayer:true},o={activeLayer:base,layers:[base],close(){closed.push("output");}};return o;
+            opened.push(f.name); const doc={mode:1,bitsPerChannel:8,width:unit(cfg.mismatch&&f.name==="0001-Top.png"?10:800),height:unit(600),activeLayer:{isBackgroundLayer:true},close(){closed.push(f.name);if(cfg.inputCloseFail&&f.name==="0001-Top.png")throw Error("input close failed");},duplicate(){
+                const base={isBackgroundLayer:true},o={activeLayer:base,layers:[base],close(){closed.push("output");if(cfg.outputCloseFail)throw Error("output close failed");}};return o;
             }};
             doc.activeLayer.duplicate=(target)=>{const layer={};target.layers.unshift(layer);return layer;};
             this.activeDocument=doc;return doc;
@@ -139,6 +141,11 @@ function regression(scripts) {
     check("mismatched PNG header dimensions block before open",dim.opened.length===0&&dim.alerts[0].includes("dimensions differ"));
     check("zero PNG dimension blocked",zero.opened.length===0&&zero.alerts[0].includes("Invalid PNG dimensions"));
     check("PNG read failure blocked",unread.opened.length===0&&unread.alerts[0].includes("Cannot read PNG"));
+    const zeroIndex=rebuildMock({names:["0000-Zero.png"]}), hugeIndex=rebuildMock({names:["99999999999999999999999999999-Huge.png"]});
+    check("zero layer index rejected",zeroIndex.opened.length===0&&zeroIndex.alerts[0].includes("Invalid layer index"));
+    check("out-of-range layer index rejected",hugeIndex.opened.length===0&&hugeIndex.alerts[0].includes("Invalid layer index"));
+    const cleanupFail=rebuildMock({mismatch:true,inputCloseFail:true,outputCloseFail:true});
+    check("rebuild reports both cleanup failures",cleanupFail.alerts[0].includes("Input document could not be closed")&&cleanupFail.alerts[0].includes("Incomplete output could not be closed")&&cleanupFail.restored);
     const blocked=rebuildMock({marker:true});
     check("incomplete export marker blocks before opening PNGs",blocked.opened.length===0&&blocked.alerts[0].includes("Export safety marker found"));
     function reportMock(tool,cfg={}) {

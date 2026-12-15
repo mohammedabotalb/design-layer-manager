@@ -76,3 +76,6 @@ Added a deterministic dependency-free Node build that embeds the four existing t
 
 ## PNG header validation
 70 regression checks and 10 standalone checks passed outside Photoshop. Rebuild now reads only 33 bytes per numbered PNG to verify signature, first IHDR chunk, CRC and dimensions before opening Photoshop documents. Tests cover malformed headers, truncation, CRC, inconsistent or zero dimensions and read failure. This is a header check, not a full image integrity or color-profile check. Host verification of binary File.read is pending. References: https://www.w3.org/TR/png/ and https://extendscript.docsforadobe.dev/file-system-access/file-object/.
+
+## Cleanup and index safety — 2026-12-15
+74 regression checks and 10 standalone checks passed in an isolated JavaScript runtime. Simulated unremovable partial PNG stops export and retains the incomplete-run marker; reconstruction reports failed input/output closure instead of silently swallowing it. Zero and out-of-range numeric layer indices are rejected before Photoshop opens inputs. Actual host failure behavior remains unverified.

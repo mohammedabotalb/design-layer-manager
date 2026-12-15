@@ -102,7 +102,7 @@
             }catch(e){
                 errors++; status="error: "+e.message;
                 // The folder is fresh; remove only an incomplete output of this run.
-                if(out){try{if(out.exists&&!out.remove())status+="; partial file not removed";}catch(ignore){status+="; partial file not removed";}}
+                if(out){try{if(out.exists&&!out.remove()){status+="; partial file not removed";fatal="Incomplete PNG could not be removed.";}}catch(ignore){status+="; partial file not removed";fatal="Incomplete PNG could not be removed.";}}
                 filename="";
             }finally{
                 if(copy){try{copy.close(SaveOptions.DONOTSAVECHANGES);}catch(e){fatal="Temporary document could not be closed: "+e.message;}}
