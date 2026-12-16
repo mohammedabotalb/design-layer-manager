@@ -79,3 +79,6 @@ Added a deterministic dependency-free Node build that embeds the four existing t
 
 ## Cleanup and index safety — 2026-12-15
 74 regression checks and 10 standalone checks passed in an isolated JavaScript runtime. Simulated unremovable partial PNG stops export and retains the incomplete-run marker; reconstruction reports failed input/output closure instead of silently swallowing it. Zero and out-of-range numeric layer indices are rejected before Photoshop opens inputs. Actual host failure behavior remains unverified.
+
+## Report failure cleanup — 2026-12-16
+79 regression and 10 standalone checks passed in an isolated JavaScript runtime. Inventory and preflight attempt to remove newly created incomplete reports after write/close failure, report removal failures, and inventory reports numbered-copy close failures. Failed opens do not trigger removal. Successful reports are retained. Actual ExtendScript file cleanup and Photoshop document close behavior remain unverified.

@@ -18,7 +18,7 @@ Download the repository as ZIP and extract it. In Photoshop choose File > Script
 
 - [Preflight](scripts/preflight.jsx): read-only CSV audit of nested groups, clipping, blend modes, opacity, visibility and available mask metadata. Missing metadata is reported as unknown, not as no mask. Warnings are advisory and do not block export or guarantee fidelity. No mask editing or restoration is implemented.
 
-All scripts run locally without network requests. CSV values that resemble spreadsheet formulas are escaped.
+Inventory and preflight attempt to remove newly created incomplete CSV reports after write or close failure and warn if cleanup fails. All scripts run locally without network requests. CSV values that resemble spreadsheet formulas are escaped.
 
 ## Run
 Download the JSX file you want. Open a disposable PSD in Photoshop desktop, choose File > Scripts > Browse, select the JSX, and follow the prompts. The exporter requires an 8-bit RGB document. For inventory, leave the numbering checkbox off for a read-only report. Save a numbered copy manually if desired.

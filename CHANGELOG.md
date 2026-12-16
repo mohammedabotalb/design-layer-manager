@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Remove incomplete inventory/preflight CSVs after write or close failure when possible; report failed cleanup and numbered-copy close errors.
+- Add five regression checks and regenerate standalone distribution.
 - Stop export and retain safety marker when a failed PNG cannot be removed; report reconstruction cleanup failures and reject invalid numeric layer indices.
 - Add four regression checks and regenerate standalone distribution.
 - Check PNG signatures, IHDR CRC and matching canvas dimensions before opening reconstruction inputs.

@@ -59,14 +59,21 @@
         }
     }
     function encode(values) { var out=[]; for(var j=0;j<values.length;j++)out.push(cell(values[j])); return out.join(","); }
+    var reportStarted=false, reportComplete=false, file=null;
     try {
         visit(doc, "", true);
-        var n=0, stamp=new Date().getTime(), file;
+        var n=0, stamp=new Date().getTime();
         do { file=new File(folder.fsName + "/DLM-preflight-" + stamp + "-" + n++ + ".csv"); } while(file.exists);
         file.encoding="UTF-8";
         if(!file.open("w"))throw new Error("Cannot open report file.");
+        reportStarted=true;
         try { if(!file.write("\uFEFF"+rows.join("\r\n")))throw new Error("Cannot write report."); }
         finally { if(file.close()===false)throw new Error("Cannot close report file; report may be incomplete."); }
+        reportComplete=true;
         alert("Preflight complete.\nLayers and groups: "+count+"\nGroups: "+groups+"\nRows with warnings: "+warned+"\nRows with incomplete mask metadata: "+unknownMasks+"\n"+file.fsName+"\nWarnings are advisory, not a fidelity certification.");
-    } catch(e) { alert("Preflight failed: "+e.message); }
+    } catch(e) {
+        var details="";
+        if(reportStarted&&!reportComplete){try{if(file.exists&&!file.remove())details="\nIncomplete report could not be removed: "+file.fsName;}catch(ignore){details="\nIncomplete report could not be removed: "+file.fsName;}}
+        alert("Preflight failed: "+e.message+details);
+    }
 }());

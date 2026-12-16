@@ -149,18 +149,18 @@ function regression(scripts) {
     const blocked=rebuildMock({marker:true});
     check("incomplete export marker blocks before opening PNGs",blocked.opened.length===0&&blocked.alerts[0].includes("Export safety marker found"));
     function reportMock(tool,cfg={}) {
-        const alerts=[],writes=[],closed=[];
+        const alerts=[],writes=[],closed=[],removed=[];
         const layer=(name,id,extra={})=>({name,id,typename:"ArtLayer",visible:true,kind:"LayerKind.NORMAL",opacity:100,blendMode:"BlendMode.NORMAL",grouped:false,...extra});
         const layers=[layer("=Title",1,{grouped:true}),{name:"Group",id:2,typename:"LayerSet",visible:false,opacity:100,blendMode:"BlendMode.PASSTHROUGH",layers:[layer("Child",3)]},layer("Background",4,{isBackgroundLayer:true})];
         const before=JSON.stringify(layers);
-        const source={layers,duplicate(){return {layers:JSON.parse(before),close(){closed.push("copy");}};}};
+        const source={layers,duplicate(){return {layers:JSON.parse(before),close(){closed.push("copy");if(cfg.copyCloseFail)throw Error("close failed");}};}};
         const app={documents:cfg.noDoc?[]:[source],activeDocument:source};
         function W(){return {add(t){if(t==="checkbox")return {get value(){return !!cfg.rename},set value(v){}};return {add(){return {}}};},show(){return cfg.cancel?0:1;}};}
-        function F(p){this.fsName=p;this.exists=false;this.open=()=>!cfg.openFail;this.write=s=>{writes.push(s);return !cfg.writeFail;};this.close=()=>!cfg.closeFail;}
+        function F(p){this.fsName=p;let exists=false;Object.defineProperty(this,"exists",{get:()=>exists});this.open=()=>{if(cfg.openFail)return false;exists=true;return true;};this.write=s=>{writes.push(s);return !cfg.writeFail;};this.close=()=>!cfg.closeFail;this.remove=()=>{removed.push(p);if(cfg.removeFail)return false;exists=false;return true;};}
         function Ref(){this.putIdentifier=(key,id)=>{this.id=id;};}
         function descriptor(ref){if(ref.id===3)throw Error("unavailable");return {hasKey:()=>true,getBoolean:k=>ref.id===1&&k==="hasUserMask"};}
         new Function("app","Window","Folder","File","SaveOptions","ActionReference","stringIDToTypeID","executeActionGet","alert",strip(scripts[tool]))(app,W,{selectDialog:()=>cfg.folderCancel?null:{fsName:"/tmp"}},F,{DONOTSAVECHANGES:1},Ref,x=>x,descriptor,x=>alerts.push(x));
-        return {report:writes[0]||"",alerts,closed,active:app.activeDocument,source,unchanged:JSON.stringify(layers)===before};
+        return {report:writes[0]||"",alerts,closed,removed,active:app.activeDocument,source,unchanged:JSON.stringify(layers)===before};
     }
     const invPath="scripts/layer-inventory.jsx",prePath="scripts/preflight.jsx";
     const ir=reportMock(invPath),ic=reportMock(invPath,{rename:true}),ifail=reportMock(invPath,{rename:true,closeFail:true}),icancel=reportMock(invPath,{folderCancel:true}),iw=reportMock(invPath,{rename:true,writeFail:true});
@@ -177,6 +177,13 @@ function regression(scripts) {
     check("preflight formula escape and unchanged source",pr.report.includes("\"'=Title\"")&&pr.unchanged&&pr.active===pr.source);
     check("preflight close failure reported",pf.alerts[0].includes("Preflight failed"));
     check("preflight cancel and no document",pc.report===""&&pn.report===""&&pn.alerts[0].includes("Open a Photoshop"));
+    check("inventory removes incomplete report only",ifail.removed.length===1&&iw.removed.length===1&&ir.removed.length===0);
+    check("preflight removes incomplete report only",pf.removed.length===1&&pr.removed.length===0);
+    const irf=reportMock(invPath,{rename:true,writeFail:true,removeFail:true,copyCloseFail:true});
+    check("inventory reports failed report and copy cleanup",irf.alerts[0].includes("Incomplete report could not be removed")&&irf.alerts[0].includes("Numbered copy could not be closed"));
+    const prf=reportMock(prePath,{writeFail:true,removeFail:true});
+    check("preflight reports failed report cleanup",prf.alerts[0].includes("Incomplete report could not be removed"));
+    check("failed report open does not remove files",[invPath,prePath].every(p=>reportMock(p,{openFail:true}).removed.length===0));
     function launcherMock(cfg={}) {
         let radios=[],dropdown,buttons=[],alerts=[],dispatch=[];
         function C(type,text){return {type,text:text||"",visible:true,value:false,layout:{layout(){}},add(t,a,b){const x=C(t,b);if(t==="radiobutton")radios.push(x);if(t==="dropdownlist"){dropdown=x;Object.defineProperty(x,"selection",{get(){return this.sel},set(v){this.sel=typeof v==="number"?{index:v}:v}})}if(t==="button")buttons.push(x);return x;}};}
